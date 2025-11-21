@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Market - Sign Up</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+   <style>
+  :root {
+    --primary: #4F46E5;
+    --primary-dark: #4338CA;
+    --success: #10B981;
+    --dark: #1F2937;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 50%, #DDD6FE 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  
+  .sign {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(229, 231, 235, 0.5);
+  }
+  
+  .sign h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 1.875rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .sign form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  
+  .sign input,
+  .sign select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s;
+  }
+  
+  .sign input:focus,
+  .sign select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  
+  .password-container {
+    position: relative;
+    width: 100%;
+  }
+  
+  .password-container input {
+    padding-right: 3rem;
+  }
+  
+  .password-container .toggle-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 1.25rem;
+    background: none;
+    border: none;
+    padding: 0;
+    transition: all 0.3s;
+  }
+  
+  .password-container .toggle-btn:hover {
+    transform: translateY(-50%) scale(1.2);
+  }
+  
+  .btn {
+    width: 100%;
+    padding: 0.875rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.5);
+  }
+  
+  .login-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--dark);
+    font-size: 0.9375rem;
+  }
+  
+  .login-link a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  
+  .login-link a:hover {
+    text-decoration: underline;
+  }
+  
+  #otpSection p {
+    font-size: 0.8125rem;
+    color: var(--success);
+    margin: 0.5rem 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="sign" style="box-shadow: var(--shadow-lg); border:1px solid #eef1f6;">
+    <h2>Create Account</h2>
+    <form id="signupForm" onsubmit="return handleSignup(event)">
+      <input type="text" id="name" placeholder="Full Name" required>
+
+      <select id="department" required>
+        <option value="">Select Department</option>
+        <option value="B.Sc.Computer Science">B.Sc.Computer Science</option>
+        <option value="B.Sc.Data Science">B.Sc.Data Science</option>
+        <option value="BCA">BCA</option>
+        <option value="B.Com">B.Com</option>
+        <option value="BBA">BBA</option>
+        <option value="B.Sc.Bio Technology">B.Sc.Bio Technology</option>
+        <option value="B.Sc.MicroBiology">B.Sc.MicroBiology</option>
+        <option value="B.Sc.Botony">B.Sc.Botony</option>
+        <option value="B.Sc.Zology">B.Sc.Zology</option>
+        <option value="B.Sc.Maths">B.Sc.Maths</option>
+        <option value="B.Sc.Chemistry">B.Sc.Chemistry</option>
+        <option value="B.Sc.Physics">B.Sc.Physics</option>
+        <option value="B.Com CA">B.Com CA</option>
+        <option value="B.Com PA">B.Com PA</option>
+        <option value="B.Com CS">B.Com CS</option>
+        <option value="BBA Logistics">BBA Logistics</option>
+        <option value="B.Com ECE">B.Com ECE</option>
+        <option value="M.com">M.Com </option>
+         <option value="M.Sc.Computer Science">M.Sc.Computer Science</option>
+          <option value="MCA">MCA</option>
+           <option value="M.Sc.Chemistry">M.Sc.Chemistry</option>
+          <option value="M.Sc.Physics">M.Sc.Physics</option>
+          <option value="M.Sc.Maths">M.Sc.Maths</option>
+
+        
+        
+      </select>
+
+      <input type="email" id="email" placeholder="Email (e.g. 23ucs047@anjaconline.org)" required>
+
+        <div class="password-container">
+  <input type="password" id="password" placeholder="Password (min 8 chars, 1 symbol)" required>
+  <button type="button" class="toggle-btn" onclick="togglePassword('password')">👁</button>
+</div>
+
+      <!-- OTP Field (hidden initially) -->
+      <div id="otpSection" style="display: none;">
+        <input type="text" id="otp" placeholder="Enter 6-digit OTP" maxlength="6" pattern="\d{6}" style="width: 92%;">
+        <p style="font-size: 12px; color: #666; margin: 5px 0;">OTP sent to your email. Check your inbox.</p>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-accent">Send OTP</button>
+    </form>
+
+    <script>
+      let otpSent = false;
+      let userEmail = "";
+
+      async function handleSignup(event) {
+        event.preventDefault();
+        
+        if (!otpSent) {
+          // Step 1: Send OTP
+          await sendOTP();
+        } else {
+          // Step 2: Verify OTP
+          await verifyOTP();
+        }
+      }
+
+      async function sendOTP() {
+        const name = document.getElementById("name").value.trim();
+        const department = document.getElementById("department").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        // Password validation
+        if (password.length < 8) {
+          alert("Password must be at least 8 characters long.");
+          return;
+        }
+
+        // Check for at least 1 symbol
+        const symbolRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/;
+        if (!symbolRegex.test(password)) {
+          alert("Password must include at least 1 symbol (!@#$%^&* etc.).");
+          return;
+        }
+
+        try {
+          const submitBtn = document.getElementById("submitBtn");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending OTP...";
+
+          const res = await fetch("/api/signup/send-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, department, email, password })
+          });
+          const data = await res.json();
+          
+          if (!res.ok || !data.ok) {
+            alert(data.error || "Failed to send OTP.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send OTP";
+            return;
+          }
+
+          // OTP sent successfully
+          alert(data.message);
+          otpSent = true;
+          userEmail = email;
+
+          // Show OTP field and update button
+          document.getElementById("otpSection").style.display = "block";
+          document.getElementById("otp").required = true;
+          submitBtn.textContent = "Verify OTP & Sign Up";
+          submitBtn.disabled = false;
+
+          // Disable form fields
+          document.getElementById("name").disabled = true;
+          document.getElementById("department").disabled = true;
+          document.getElementById("email").disabled = true;
+          document.getElementById("password").disabled = true;
+
+        } catch (err) {
+          alert("Network error. Please try again.");
+          document.getElementById("submitBtn").disabled = false;
+          document.getElementById("submitBtn").textContent = "Send OTP";
+        }
+      }
+
+      async function verifyOTP() {
+        const otp = document.getElementById("otp").value.trim();
+
+        if (!otp || otp.length !== 6) {
+          alert("Please enter a valid 6-digit OTP.");
+          return;
+        }
+
+        try {
+          const submitBtn = document.getElementById("submitBtn");
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Verifying...";
+
+          const res = await fetch("/api/signup/verify-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: userEmail, otp })
+          });
+          const data = await res.json();
+          
+          if (!res.ok || !data.ok) {
+            alert(data.error || "Invalid OTP.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Verify OTP & Sign Up";
+            return;
+          }
+
+          // Signup successful
+          alert("Signup successful! Email verified.");
+          sessionStorage.setItem("user", JSON.stringify(data.user));
+          window.location.href = "dash.html";
+        } catch (err) {
+          alert("Network error. Please try again.");
+          document.getElementById("submitBtn").disabled = false;
+          document.getElementById("submitBtn").textContent = "Verify OTP & Sign Up";
+        }
+      }
+
+      function togglePassword(id) {
+        const field = document.getElementById(id);
+        field.type = field.type === "password" ? "text" : "password";
+      }
+    </script>
+
+    <p class="login-link">Already have an account? <a href="login.html">Login</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Market - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+  :root {
+    --primary: #4F46E5;
+    --primary-dark: #4338CA;
+    --primary-light: #6366F1;
+    --success: #10B981;
+    --danger: #EF4444;
+    --dark: #1F2937;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 50%, #DDD6FE 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .header {
+    background: white;
+    border-radius: 24px;
+    padding: 3rem;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(229, 231, 235, 0.5);
+  }
+  
+  .header h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .header form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  
+  .header input,
+  .header select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: 12px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s;
+  }
+  
+  .header input:focus,
+  .header select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  
+  .password-container {
+    position: relative;
+    width: 100%;
+  }
+  
+  .password-container input {
+    padding-right: 3rem;
+  }
+  
+  .password-container .toggle-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 1.25rem;
+    background: none;
+    border: none;
+    padding: 0;
+    height: auto;
+    width: auto;
+    line-height: 1;
+    transition: all 0.3s;
+  }
+  
+  .password-container .toggle-btn:hover {
+    transform: translateY(-50%) scale(1.2);
+  }
+  
+  .btn {
+    width: 100%;
+    padding: 0.875rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.5);
+  }
+  
+  .btn:active {
+    transform: translateY(0);
+  }
+  
+  .header p {
+    text-align: center;
+    margin-top: 1rem;
+    color: var(--dark);
+    font-size: 0.9375rem;
+  }
+  
+  .header a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+  
+  .header a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+  <div class="header" style="box-shadow: var(--shadow-lg); border:1px solid #eef1f6;">
+    <h1 style="font-size: 35px; word-spacing: 5px; letter-spacing: 3px;">🎓Campus Market</h1>
+
+    <form onsubmit="return loginUser(event)">
+      <input type="email" id="loginEmail" placeholder="Email" required>
+
+      <div class="password-container">
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button type="button" class="toggle-btn" onclick="togglePassword('loginPassword')">👁</button>
+      </div>
+
+      <button type="submit" class="btn">Log In</button>
+    </form>
+
+    <p><a href="#" onclick="forgotPassword()">Forgot Password?</a></p>
+    <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+  </div>
+
+<script>
+  let ADMIN_EMAIL = "";
+
+  // Load admin email from server so redirect is consistent with backend config
+  (async function loadAdminEmail(){
+    try{
+      const res = await fetch('/api/admin/info');
+      const data = await res.json();
+      if(res.ok && data.ok && data.adminEmail){ ADMIN_EMAIL = String(data.adminEmail).toLowerCase(); }
+    }catch(e){ /* ignore */ }
+  })();
+
+  async function loginUser(event) {
+    event.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data.error || "Login failed.");
+        return;
+      }
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+      alert("Login successful!");
+      const isAdmin = (email || "").toLowerCase() === ADMIN_EMAIL;
+      window.location.href = isAdmin ? "admin.html" : "dash.html";
+    } catch (err) {
+      alert("Network error. Please try again.");
+    }
+  }
+
+  function togglePassword(id) {
+    const field = document.getElementById(id);
+    field.type = field.type === "password" ? "text" : "password";
+  }
+
+  async function forgotPassword() {
+    const email = prompt("Enter your registered email:");
+    if (!email) return;
+    
+    try {
+      // Send OTP to user's email
+      const res = await fetch("/api/forgot-password/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        alert(data.error || "Failed to send OTP.");
+        return;
+      }
+      
+      alert(data.message || "OTP sent to your email. Please check your inbox.");
+      
+      // Prompt for OTP
+      const otp = prompt("Enter the 6-digit OTP sent to your email:");
+      if (!otp) return;
+      
+      // Prompt for new password
+      const newPassword = prompt("Enter your new password (min 8 chars, 1 symbol):");
+      if (!newPassword) return;
+      
+      // Verify OTP and reset password
+      const verifyRes = await fetch("/api/forgot-password/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp, newPassword })
+      });
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.ok) {
+        alert(verifyData.error || "Password reset failed.");
+        return;
+      }
+      
+      alert("Password updated successfully! Please login with your new password.");
+    } catch (err) {
+      alert("Network error. Please try again.");
+    }
+  }
+</script>
+</body>
+</html>

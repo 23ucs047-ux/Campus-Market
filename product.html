@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Products</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-dark: #4338CA;
+      --primary-light: #6366F1;
+      --secondary: #06B6D4;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --dark: #1F2937;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 50%, #DDD6FE 100%);
+      min-height: 100vh;
+      padding-top: 100px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 1.25rem 2rem;
+      border-radius: 16px;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    }
+    header h1 {  
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Top-right buttons */
+    .top-buttons {
+      position:fixed;
+      top:20px; right:20px;
+      display:flex; gap:10px;
+      z-index: 1000;
+    }
+    .top-buttons button {
+      background: white;
+      color: var(--primary);
+      padding: 0.625rem 1.25rem;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .top-buttons button:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Product grid */
+    .products {
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      width: 100%;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(229, 231, 235, 0.5);
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      border-color: var(--primary);
+    }
+
+    /* Advertisement Styles */
+    .ad-container {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .ad-container:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+    }
+    .ad-container img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 300px;
+      object-fit: cover;
+    }
+    .ad-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .product-card img {
+      width:100%; height:150px;
+      object-fit:cover; border-radius:8px;
+    }
+    .product-images {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .product-images img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s;
+    }
+    .product-card:hover .product-images img {
+      transform: scale(1.05);
+    }
+    .image-indicator {
+      position: absolute;
+      bottom: 0.5rem;
+      right: 0.5rem;
+      background: rgba(79, 70, 229, 0.9);
+      color: white;
+      padding: 0.375rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .edit-images-btn {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.625rem 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-top: 0.75rem;
+      width: 100%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(6, 182, 212, 0.3);
+    }
+    .edit-images-btn:hover {
+      background: #0891B2;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(6, 182, 212, 0.4);
+    }
+
+    /* Image edit modal */
+    .image-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+    .image-modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 24px;
+      max-width: 540px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    .image-modal-content h2 {
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .image-grid-item {
+      position: relative;
+      border: 2px dashed #e0e0e0;
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f9f9f9;
+    }
+    .image-grid-item img {
+      max-width: 100%;
+      max-height: 100px;
+      object-fit: contain;
+    }
+    .remove-image {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: #c0392b;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .add-image-box {
+      border: 2px dashed #3498db;
+      background: transparent;
+      color: #3498db;
+      cursor: pointer;
+      font-size: 32px;
+    }
+    .add-image-box:hover {
+      background: #ecf0f1;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .modal-buttons button {
+      flex: 1;
+      padding: 0.875rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    .btn-save {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    }
+    .btn-save:hover {
+      background: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(16, 185, 129, 0.4);
+    }
+    .btn-cancel {
+      background: var(--gray-200);
+      color: var(--dark);
+    }
+    .btn-cancel:hover {
+      background: var(--gray-300);
+      transform: translateY(-2px);
+    }
+    .product-card h3 {
+      margin: 0.75rem 0 0.5rem;
+      color: var(--dark);
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .btn-danger {
+      background: var(--danger);
+    }
+    .btn-danger:hover {
+      background: #DC2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(239, 68, 68, 0.4);
+    }
+    .btn-sold {
+      background: var(--warning);
+    }
+    .btn-sold:hover {
+      background: #D97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(245, 158, 11, 0.4);
+    }
+    .status {
+      display: inline-block;
+      padding: 0.375rem 0.875rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 0.75rem;
+    }
+    .sold-badge {
+      background: linear-gradient(135deg, var(--warning) 0%, #D97706 100%);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-weight: 600;
+      display: inline-block;
+      margin: 0.75rem 0;
+      font-size: 0.875rem;
+      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      body {
+        padding-top: 120px;
+        max-width: 768px;
+      }
+      
+      .top-buttons {
+        position: fixed;
+        top: 80px;
+        right: 10px;
+        flex-wrap: wrap;
+      }
+      
+      .products {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 10px;
+        gap: 15px;
+        margin-top: 10px;
+      }
+      
+      header {
+        padding: 10px;
+        top: 10px;
+        left: 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 10px;
+      }
+      
+      header {
+        min-width: 150px;
+        padding: 10px;
+      }
+    }
+    
+  </style>
+</head>
+<body>
+  <!-- Top-right navigation -->
+  <div class="top-buttons">
+    <button onclick="goHome()">🏠 Home</button>
+    <button onclick="addNewProduct()">➕ Add Product</button>
+    <button onclick="window.location.href='profile.html'">👤 My Profile</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <h1>📦 My Products</h1>
+  </header>
+
+  <!-- Advertisement Banner -->
+  <div id="adBanner" style="max-width: 1200px; margin: 0 auto 2rem; padding: 0 2rem;"></div>
+
+  <!-- Product List -->
+  <div class="products" id="myList"></div>
+
+  <script>
+    const currentUser = JSON.parse(sessionStorage.getItem("user"));
+    const myList = document.getElementById("myList");
+
+    // Fetch and display advertisements
+    let allAds = [];
+    
+    async function fetchAds() {
+      try {
+        const res = await fetch('/api/ads');
+        const data = await res.json();
+        if (res.ok && data.ok && data.ads && data.ads.length > 0) {
+          allAds = data.ads;
+          // Show ads randomly on page load (40% chance on My Products page)
+          if (Math.random() < 0.4) {
+            renderRandomAds();
+          }
+        }
+      } catch(e) { console.error('Failed to load ads:', e); }
+    }
+
+    function renderRandomAds(count = 1) {
+      const banner = document.getElementById('adBanner');
+      banner.innerHTML = '';
+      
+      if (allAds.length === 0) return;
+      
+      // Shuffle and pick random ads
+      const shuffled = [...allAds].sort(() => Math.random() - 0.5);
+      const selectedAds = shuffled.slice(0, Math.min(count, allAds.length));
+      
+      selectedAds.forEach(ad => {
+        const adDiv = document.createElement('div');
+        adDiv.className = 'ad-container';
+        adDiv.style.animation = 'fadeIn 0.5s ease-in';
+        
+        const img = document.createElement('img');
+        img.src = ad.image;
+        img.alt = ad.title;
+        img.loading = 'lazy';
+        
+        const badge = document.createElement('div');
+        badge.className = 'ad-badge';
+        badge.textContent = 'Sponsored';
+        
+        adDiv.appendChild(img);
+        adDiv.appendChild(badge);
+        
+        if (ad.link) {
+          adDiv.onclick = () => window.open(ad.link, '_blank');
+        }
+        
+        banner.appendChild(adDiv);
+      });
+    }
+    
+    function showAdAfterAction() {
+      // Always show ad after user action
+      if (allAds.length > 0) {
+        renderRandomAds(1);
+      }
+    }
+
+    async function loadMyProducts(){
+      if(!currentUser){
+        window.location.href = 'login.html';
+        return;
+      }
+      try{
+        const res = await fetch(`/api/products?owner=${encodeURIComponent(currentUser.email)}`);
+        const data = await res.json();
+        console.log('My products response:', data);
+        if(!res.ok || !data.ok){
+          myList.innerHTML = '<p>Failed to load products.</p>';
+          return;
+        }
+        renderMyProducts(data.products || []);
+      } catch(e){
+        console.error('Error loading products:', e);
+        myList.innerHTML = '<p>Network error: ' + e.message + '</p>';
+      }
+    }
+
+    let editingProductId = null;
+    let editingImages = [];
+
+    function renderMyProducts(list){
+      myList.innerHTML = "";
+      console.log('Rendering', list.length, 'products');
+      if(!list.length){
+        myList.innerHTML = "<p>You haven't added any products yet.</p>";
+        return;
+      }
+      list.forEach((p, index) => {
+        try {
+          console.log('Rendering product', index, p);
+          const card = document.createElement("div");
+          card.className = "product-card";
+          
+          // Images
+          const images = p.images || [p.img];
+          console.log('Product images:', images);
+          const imageDiv = document.createElement('div');
+          imageDiv.className = 'product-images';
+          const img = document.createElement('img');
+          img.src = images[0] || '';
+          img.alt = p.name || 'Product';
+          img.onerror = function() {
+            console.error('Failed to load image:', images[0]);
+            this.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23ddd" width="100" height="100"/><text x="50%" y="50%" text-anchor="middle" dy=".3em">No Image</text></svg>';
+          };
+          imageDiv.appendChild(img);
+          if(images.length > 1) {
+            const indicator = document.createElement('div');
+            indicator.className = 'image-indicator';
+            indicator.textContent = `📷 ${images.length}`;
+            imageDiv.appendChild(indicator);
+          }
+          
+          // Edit images button (only show if not approved)
+          const editImgBtn = document.createElement('button');
+          editImgBtn.className = 'edit-images-btn';
+          editImgBtn.textContent = '🖼️ Edit Images';
+          editImgBtn.onclick = () => openImageEditor(p.id, images);
+          if(p.approved) {
+            editImgBtn.style.display = 'none';
+          }
+          
+          // Name (editable only if not approved)
+          const h3 = document.createElement('h3');
+          h3.contentEditable = p.approved ? 'false' : 'true';
+          h3.textContent = p.name;
+          if(!p.approved) {
+            h3.onblur = function(){ editField(p.id, 'name', this.innerText); };
+          }
+          if(p.approved) {
+            h3.style.cursor = 'default';
+          }
+          
+          // Price (editable only if not approved)
+          const priceP = document.createElement('p');
+          priceP.textContent = '₹';
+          const priceSpan = document.createElement('span');
+          priceSpan.contentEditable = p.approved ? 'false' : 'true';
+          priceSpan.textContent = p.price;
+          if(!p.approved) {
+            priceSpan.onblur = function(){ editField(p.id, 'price', this.innerText); };
+          }
+          if(p.approved) {
+            priceSpan.style.cursor = 'default';
+          }
+          priceP.appendChild(priceSpan);
+          
+          // Description (editable only if not approved)
+          const descP = document.createElement('p');
+          descP.contentEditable = p.approved ? 'false' : 'true';
+          descP.textContent = p.desc;
+          if(!p.approved) {
+            descP.onblur = function(){ editField(p.id, 'desc', this.innerText); };
+          }
+          if(p.approved) {
+            descP.style.cursor = 'default';
+          }
+          
+          // Contact (editable only if not approved)
+          const contactP = document.createElement('p');
+          const contactB = document.createElement('b');
+          contactB.textContent = 'Contact: ';
+          const contactSpan = document.createElement('span');
+          contactSpan.contentEditable = p.approved ? 'false' : 'true';
+          contactSpan.textContent = p.contact;
+          if(!p.approved) {
+            contactSpan.onblur = function(){ editField(p.id, 'contact', this.innerText); };
+          }
+          if(p.approved) {
+            contactSpan.style.cursor = 'default';
+          }
+          contactP.appendChild(contactB);
+          contactP.appendChild(contactSpan);
+          
+          // Status
+          const statusDiv = document.createElement('div');
+          statusDiv.className = 'status';
+          statusDiv.textContent = p.approved ? '✅ Approved' : '⏳ Pending approval';
+          
+          card.appendChild(imageDiv);
+          card.appendChild(editImgBtn);
+          card.appendChild(h3);
+          card.appendChild(priceP);
+          card.appendChild(descP);
+          card.appendChild(contactP);
+          card.appendChild(statusDiv);
+          
+          // Sold badge
+          if(p.sold){
+            const soldBadge = document.createElement('div');
+            soldBadge.className = 'sold-badge';
+            soldBadge.textContent = '🏷️ SOLD';
+            card.appendChild(soldBadge);
+          }
+          
+          // Actions
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'actions';
+          
+          if(!p.sold && p.approved){
+            const soldBtn = document.createElement('button');
+            soldBtn.className = 'btn btn-sold';
+            soldBtn.textContent = '🏷️ Mark as Sold';
+            soldBtn.onclick = () => markAsSold(p.id);
+            actionsDiv.appendChild(soldBtn);
+          }
+          
+          if(!p.sold){
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn btn-danger';
+            deleteBtn.textContent = '🗑 Delete';
+            deleteBtn.onclick = () => deleteProduct(p.id);
+            actionsDiv.appendChild(deleteBtn);
+          }
+          
+          card.appendChild(actionsDiv);
+          myList.appendChild(card);
+        } catch(err) {
+          console.error('Error rendering product:', err, p);
+          myList.innerHTML += `<p style="color:red;">Error rendering product: ${err.message}</p>`;
+        }
+      });
+    }
+
+    async function editField(id, field, value){
+      try{
+        const payload = { owner: currentUser.email };
+        payload[field] = value;
+        const res = await fetch(`/api/products/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if(!res.ok || !data.ok){
+          alert(data.error || 'Update failed');
+        }
+      } catch(e){
+        alert('Network error');
+      }
+    }
+
+    async function markAsSold(id){
+      if(!confirm('Mark this product as sold? It will be removed from the dashboard.')) return;
+      try{
+        const res = await fetch(`/api/products/${id}/sold`, { 
+          method: 'PUT', 
+          headers: { 'Content-Type': 'application/json' }, 
+          body: JSON.stringify({ owner: currentUser.email }) 
+        });
+        const data = await res.json();
+        if(!res.ok || !data.ok){
+          alert(data.error || 'Failed to mark as sold');
+          return;
+        }
+        alert('Product marked as sold!');
+        loadMyProducts();
+        // Show ad after marking product as sold
+        showAdAfterAction();
+      } catch(e){
+        alert('Network error');
+      }
+    }
+
+    async function deleteProduct(id){
+      if(!confirm('Delete this product?')) return;
+      try{
+        const res = await fetch(`/api/products/${id}?owner=${encodeURIComponent(currentUser.email)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if(!res.ok || !data.ok){
+          alert(data.error || 'Delete failed');
+          return;
+        }
+        loadMyProducts();
+      } catch(e){
+        alert('Network error');
+      }
+    }
+
+    function openImageEditor(productId, currentImages) {
+      editingProductId = productId;
+      editingImages = [...currentImages];
+      updateImageGrid();
+      document.getElementById('imageModal').style.display = 'flex';
+    }
+
+    function closeImageEditor() {
+      document.getElementById('imageModal').style.display = 'none';
+      editingProductId = null;
+      editingImages = [];
+    }
+
+    function updateImageGrid() {
+      const grid = document.getElementById('imageGrid');
+      grid.innerHTML = '';
+      
+      editingImages.forEach((img, index) => {
+        const div = document.createElement('div');
+        div.className = 'image-grid-item';
+        div.innerHTML = `
+          <img src="${img}" alt="Image ${index + 1}">
+          <button class="remove-image" onclick="removeEditImage(${index})">×</button>
+        `;
+        grid.appendChild(div);
+      });
+      
+      if(editingImages.length < 4) {
+        const addBox = document.createElement('div');
+        addBox.className = 'image-grid-item add-image-box';
+        addBox.textContent = '+';
+        addBox.onclick = () => document.getElementById('newImageInput').click();
+        grid.appendChild(addBox);
+      }
+      
+      document.getElementById('imageCounter').textContent = `${editingImages.length}/4 images`;
+    }
+
+    function removeEditImage(index) {
+      if(editingImages.length <= 1) {
+        alert('At least one image is required');
+        return;
+      }
+      editingImages.splice(index, 1);
+      updateImageGrid();
+    }
+
+    // Compress image to reduce payload size
+    function compressImage(file, maxWidth = 800, maxHeight = 800, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            
+            if (width > height) {
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+            } else {
+              if (height > maxHeight) {
+                width = Math.round((width * maxHeight) / height);
+                height = maxHeight;
+              }
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Setup image input handler after DOM is loaded
+    function setupImageInputHandler() {
+      const inputEl = document.getElementById('newImageInput');
+      if (!inputEl) {
+        console.error('newImageInput element not found');
+        return;
+      }
+      
+      inputEl.addEventListener('change', async function(e) {
+        const files = Array.from(e.target.files);
+        if(editingImages.length + files.length > 4) {
+          alert('Maximum 4 images allowed');
+          return;
+        }
+        
+        for(const file of files) {
+          if(editingImages.length < 4) {
+            try {
+              if(file.size > 10 * 1024 * 1024) {
+                alert(`Image ${file.name} is too large. Please use images under 10MB.`);
+                continue;
+              }
+              const compressedImage = await compressImage(file);
+              editingImages.push(compressedImage);
+              updateImageGrid();
+            } catch(error) {
+              console.error('Error processing image:', error);
+              alert('Failed to process image: ' + file.name);
+            }
+          }
+        }
+        e.target.value = '';
+      });
+    }
+
+    async function saveImages() {
+      if(editingImages.length < 1) {
+        alert('At least one image is required');
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/api/products/${editingProductId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            owner: currentUser.email,
+            images: editingImages
+          })
+        });
+        const data = await res.json();
+        if(!res.ok || !data.ok) {
+          alert(data.error || 'Failed to update images');
+          return;
+        }
+        closeImageEditor();
+        loadMyProducts();
+        // Show ad after updating product
+        showAdAfterAction();
+      } catch(e) {
+        alert('Network error');
+      }
+    }
+
+    function goHome(){ window.location.href = 'dash.html'; }
+    function addNewProduct(){ localStorage.setItem('openAddForm', 'true'); window.location.href = 'dash.html'; }
+    function logout(){ sessionStorage.removeItem('user'); window.location.href = 'login.html'; }
+
+    // Initialize when page loads
+    fetchAds();
+    loadMyProducts();
+    setupImageInputHandler();
+  </script>
+
+  <!-- Image Edit Modal -->
+  <div class="image-modal" id="imageModal">
+    <div class="image-modal-content">
+      <h2>Edit Product Images</h2>
+      <input type="file" id="newImageInput" accept="image/*" multiple style="display:none">
+      <div class="image-grid" id="imageGrid"></div>
+      <div style="text-align:center;color:#666;font-size:12px;margin-top:5px;" id="imageCounter">0/4 images</div>
+      <div class="modal-buttons">
+        <button class="btn-save" onclick="saveImages()">Save Changes</button>
+        <button class="btn-cancel" onclick="closeImageEditor()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

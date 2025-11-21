@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Product Approval</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-dark: #4338CA;
+      --primary-light: #6366F1;
+      --secondary: #06B6D4;
+      --success: #10B981;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --dark: #1F2937;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 50%, #DDD6FE 100%);
+      min-height: 100vh;
+      display: block;
+    }
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    /* Filters */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .filters select,
+    .filters input {
+      height: 42px;
+      padding: 0 1rem;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      transition: all 0.3s;
+    }
+    .filters select:focus,
+    .filters input:focus {
+      outline: none;
+      border-color: white;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+    }
+    .filters button {
+      height: 42px;
+      padding: 0 1.25rem;
+      border: 2px solid white;
+      border-radius: 12px;
+      background: white;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .filters button:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    /* Main Container */
+    .container {
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    /* Grid and Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      padding: 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      border: 1px solid rgba(229, 231, 235, 0.5);
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      border-color: var(--primary);
+    }
+    .thumb {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      cursor: pointer;
+    }
+    .thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      transition: transform 0.3s;
+    }
+    .card:hover .thumb img {
+      transform: scale(1.05);
+    }
+    .price-badge {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3);
+    }
+    .image-count-badge {
+      position: absolute;
+      bottom: 0.5rem;
+      right: 0.5rem;
+      background: rgba(79, 70, 229, 0.9);
+      color: white;
+      padding: 0.375rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    .card h3 {
+      margin: 0.75rem 0 0.5rem;
+      color: var(--dark);
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    .meta {
+      font-size: 0.875rem;
+      color: #6B7280;
+      margin: 0.25rem 0;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: auto;
+      padding-top: 1rem;
+    }
+    .actions button {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .approve {
+      background: var(--success);
+    }
+    .approve:hover {
+      background: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(16, 185, 129, 0.4);
+    }
+    .reject {
+      background: var(--danger);
+    }
+    .reject:hover {
+      background: #DC2626;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(239, 68, 68, 0.4);
+    }
+    .pending {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 0.375rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .thumb { cursor:pointer; }
+    
+    /* Image Modal */
+    .img-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+    .img-modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .img-modal img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .img-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .img-nav:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-50%) scale(1.1);
+    }
+    .img-nav.prev {
+      left: 2rem;
+    }
+    .img-nav.next {
+      right: 2rem;
+    }
+    .img-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      line-height: 1;
+    }
+    .img-close:hover {
+      background: var(--danger);
+      color: white;
+      transform: rotate(90deg);
+    }
+    .img-thumbs {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+    }
+    .img-thumbs img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border: 3px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      opacity: 0.6;
+    }
+    .img-thumbs img:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    .img-thumbs img.active {
+      border-color: var(--primary);
+      opacity: 1;
+      box-shadow: 0 0 0 2px white, 0 0 0 5px var(--primary);
+    }
+    /* Responsive */
+    @media (max-width: 900px){ .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px){ .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Admin Panel</h1>
+      <div class="filters">
+        <select id="viewMode" onchange="switchView()">
+          <option value="products">Product Approval</option>
+          <option value="ads">Manage Ads</option>
+        </select>
+        <select id="status">
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="sold">Sold Products</option>
+          <option value="all">All</option>
+        </select>
+        <input id="adminEmail" type="email" placeholder="Admin email">
+        <button onclick="loadProducts()">Load</button>
+        <button onclick="window.location.href='dash.html'">Home</button>
+      </div>
+    </div>
+  </header>
+  <div class="container">
+    <div id="productsView">
+      <div class="grid" id="list"></div>
+    </div>
+    <div id="adsView" style="display:none;">
+      <div style="margin-bottom: 2rem;">
+        <button onclick="showAddAdModal()" style="padding: 0.75rem 1.5rem; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+          ➕ Add New Advertisement
+        </button>
+      </div>
+      <div class="grid" id="adsList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Auto-fill admin email from backend if available
+    (async function init(){
+      try{
+        const res = await fetch('/api/admin/info');
+        const data = await res.json();
+        if(res.ok && data.ok && data.adminEmail){
+          document.getElementById('adminEmail').value = data.adminEmail;
+          loadProducts();
+        }
+      }catch(e){ /* ignore */ }
+    })();
+    async function loadProducts(){
+      const status = document.getElementById('status').value;
+      const adminEmail = document.getElementById('adminEmail').value.trim();
+      if(!adminEmail){ alert('Enter admin email'); return; }
+      try{
+        const res = await fetch(`/api/admin/products?approved=${encodeURIComponent(status)}&adminEmail=${encodeURIComponent(adminEmail)}`);
+        const data = await res.json();
+        if(!res.ok || !data.ok){ alert(data.error || 'Failed to load'); return; }
+        render(data.products || [], adminEmail);
+      }catch(e){ alert('Network error'); }
+    }
+
+    function render(list, adminEmail){
+      const root = document.getElementById('list');
+      root.innerHTML = '';
+      if(!list.length){ root.innerHTML = '<p>No products.</p>'; return; }
+      list.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        
+        // Create elements safely
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        
+        const priceBadge = document.createElement('span');
+        priceBadge.className = 'price-badge';
+        priceBadge.textContent = `₹${p.price}`;
+        
+        const images = p.images || [p.img];
+        const img = document.createElement('img');
+        img.src = images[0];
+        img.alt = p.name;
+        img.loading = 'lazy';
+        
+        thumb.appendChild(priceBadge);
+        thumb.appendChild(img);
+        
+        if(images.length > 1) {
+          const imgCountBadge = document.createElement('div');
+          imgCountBadge.className = 'image-count-badge';
+          imgCountBadge.textContent = `📷 ${images.length}`;
+          thumb.appendChild(imgCountBadge);
+        }
+        
+        // Click to view all images
+        thumb.onclick = () => viewImages(images, p.name);
+        
+        const h3 = document.createElement('h3');
+        h3.textContent = p.name;
+        
+        const ownerMeta = document.createElement('div');
+        ownerMeta.className = 'meta';
+        ownerMeta.textContent = p.owner;
+        
+        const statusMeta = document.createElement('div');
+        statusMeta.className = 'meta';
+        if(p.approved === true){
+          statusMeta.textContent = '✅ Approved';
+        } else if(p.approved === false){
+          statusMeta.textContent = '❌ Rejected';
+        } else {
+          const pendingSpan = document.createElement('span');
+          pendingSpan.className = 'pending';
+          pendingSpan.textContent = '⏳ Pending';
+          statusMeta.appendChild(pendingSpan);
+        }
+        
+        card.appendChild(thumb);
+        card.appendChild(h3);
+        card.appendChild(ownerMeta);
+        card.appendChild(statusMeta);
+        
+        if(p.sold){
+          const soldMeta = document.createElement('div');
+          soldMeta.className = 'meta';
+          soldMeta.style.color = '#e67e22';
+          soldMeta.style.fontWeight = '600';
+          soldMeta.textContent = '🏷️ SOLD';
+          card.appendChild(soldMeta);
+        }
+        
+        if(!p.sold){
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+          
+          const approveBtn = document.createElement('button');
+          approveBtn.className = 'approve';
+          approveBtn.textContent = 'Approve';
+          approveBtn.onclick = () => approve(p.id, true, adminEmail);
+          
+          const rejectBtn = document.createElement('button');
+          rejectBtn.className = 'reject';
+          rejectBtn.textContent = 'Reject';
+          rejectBtn.onclick = () => approve(p.id, false, adminEmail);
+          
+          actions.appendChild(approveBtn);
+          actions.appendChild(rejectBtn);
+          card.appendChild(actions);
+        }
+        
+        root.appendChild(card);
+      });
+    }
+
+    async function approve(id, approved, adminEmail){
+      try{
+        const res = await fetch(`/api/admin/products/${id}/approve`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approved, adminEmail }) });
+        const data = await res.json();
+        if(!res.ok || !data.ok){ alert(data.error || 'Action failed'); return; }
+        loadProducts();
+      }catch(e){ alert('Network error'); }
+    }
+
+    let currentImages = [];
+    let currentIndex = 0;
+    
+    function viewImages(images, name) {
+      currentImages = images;
+      currentIndex = 0;
+      const modal = document.getElementById('imgModal');
+      
+      // Create thumbnails
+      const thumbsContainer = document.getElementById('modalThumbs');
+      thumbsContainer.innerHTML = '';
+      images.forEach((img, i) => {
+        const thumb = document.createElement('img');
+        thumb.src = img;
+        thumb.onclick = () => { currentIndex = i; updateModalImage(); };
+        thumbsContainer.appendChild(thumb);
+      });
+      
+      updateModalImage();
+      modal.style.display = 'flex';
+    }
+    
+    function updateModalImage() {
+      document.getElementById('modalImg').src = currentImages[currentIndex];
+      document.querySelectorAll('.img-thumbs img').forEach((t, i) => {
+        t.classList.toggle('active', i === currentIndex);
+      });
+    }
+    
+    function prevImg() { currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length; updateModalImage(); }
+    function nextImg() { currentIndex = (currentIndex + 1) % currentImages.length; updateModalImage(); }
+    function closeModal() { document.getElementById('imgModal').style.display = 'none'; }
+
+    // Ad Management Functions
+    function switchView() {
+      const mode = document.getElementById('viewMode').value;
+      const productsView = document.getElementById('productsView');
+      const adsView = document.getElementById('adsView');
+      const statusFilter = document.getElementById('status');
+      
+      if (mode === 'ads') {
+        productsView.style.display = 'none';
+        adsView.style.display = 'block';
+        statusFilter.style.display = 'none';
+        loadAds();
+      } else {
+        productsView.style.display = 'block';
+        adsView.style.display = 'none';
+        statusFilter.style.display = 'block';
+        loadProducts();
+      }
+    }
+
+    async function loadAds() {
+      const adminEmail = document.getElementById('adminEmail').value.trim();
+      if (!adminEmail) { alert('Enter admin email'); return; }
+      
+      try {
+        const res = await fetch(`/api/admin/ads?adminEmail=${encodeURIComponent(adminEmail)}`);
+        const data = await res.json();
+        if (!res.ok || !data.ok) { alert(data.error || 'Failed to load ads'); return; }
+        renderAds(data.ads || [], adminEmail);
+      } catch (e) { alert('Network error'); }
+    }
+
+    function renderAds(ads, adminEmail) {
+      const root = document.getElementById('adsList');
+      root.innerHTML = '';
+      if (!ads.length) { root.innerHTML = '<p>No advertisements yet.</p>'; return; }
+      
+      ads.forEach(ad => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.opacity = ad.active ? '1' : '0.6';
+        
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        thumb.style.cursor = 'default';
+        
+        const img = document.createElement('img');
+        img.src = ad.image;
+        img.alt = ad.title;
+        img.loading = 'lazy';
+        thumb.appendChild(img);
+        
+        const statusBadge = document.createElement('span');
+        statusBadge.className = 'price-badge';
+        statusBadge.textContent = ad.active ? '✅ Active' : '⏸️ Inactive';
+        statusBadge.style.background = ad.active ? 'var(--success)' : 'var(--warning)';
+        thumb.appendChild(statusBadge);
+        
+        const h3 = document.createElement('h3');
+        h3.textContent = ad.title;
+        
+        const orderMeta = document.createElement('div');
+        orderMeta.className = 'meta';
+        orderMeta.textContent = `Display Order: ${ad.displayOrder}`;
+        
+        const linkMeta = document.createElement('div');
+        linkMeta.className = 'meta';
+        linkMeta.textContent = ad.link ? `🔗 ${ad.link}` : '🔗 No link';
+        linkMeta.style.overflow = 'hidden';
+        linkMeta.style.textOverflow = 'ellipsis';
+        linkMeta.style.whiteSpace = 'nowrap';
+        
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        actions.style.display = 'grid';
+        actions.style.gridTemplateColumns = '1fr 1fr';
+        actions.style.gap = '0.5rem';
+        
+        const toggleBtn = document.createElement('button');
+        toggleBtn.textContent = ad.active ? 'Deactivate' : 'Activate';
+        toggleBtn.style.background = ad.active ? 'var(--warning)' : 'var(--success)';
+        toggleBtn.onclick = () => toggleAd(ad.id, adminEmail);
+        
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.style.background = 'var(--primary)';
+        editBtn.onclick = () => showEditAdModal(ad, adminEmail);
+        
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'reject';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.style.gridColumn = '1 / -1';
+        deleteBtn.onclick = () => deleteAd(ad.id, adminEmail);
+        
+        actions.appendChild(toggleBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+        
+        card.appendChild(thumb);
+        card.appendChild(h3);
+        card.appendChild(orderMeta);
+        card.appendChild(linkMeta);
+        card.appendChild(actions);
+        
+        root.appendChild(card);
+      });
+    }
+
+    async function toggleAd(adId, adminEmail) {
+      try {
+        const res = await fetch(`/api/admin/ads/${adId}/toggle`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminEmail })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { alert(data.error || 'Failed to toggle ad'); return; }
+        loadAds();
+      } catch (e) { alert('Network error'); }
+    }
+
+    async function deleteAd(adId, adminEmail) {
+      if (!confirm('Are you sure you want to delete this ad?')) return;
+      
+      try {
+        const res = await fetch(`/api/admin/ads/${adId}?adminEmail=${encodeURIComponent(adminEmail)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) { alert(data.error || 'Failed to delete ad'); return; }
+        loadAds();
+      } catch (e) { alert('Network error'); }
+    }
+
+    function showAddAdModal() {
+      const adminEmail = document.getElementById('adminEmail').value.trim();
+      if (!adminEmail) { alert('Enter admin email'); return; }
+      
+      const modal = document.getElementById('adModal');
+      document.getElementById('adModalTitle').textContent = 'Add New Advertisement';
+      document.getElementById('adForm').reset();
+      document.getElementById('adId').value = '';
+      document.getElementById('adImagePreview').style.display = 'none';
+      modal.style.display = 'flex';
+    }
+
+    function showEditAdModal(ad, adminEmail) {
+      const modal = document.getElementById('adModal');
+      document.getElementById('adModalTitle').textContent = 'Edit Advertisement';
+      document.getElementById('adId').value = ad.id;
+      document.getElementById('adTitle').value = ad.title;
+      document.getElementById('adLink').value = ad.link || '';
+      document.getElementById('adOrder').value = ad.displayOrder;
+      
+      const preview = document.getElementById('adImagePreview');
+      preview.src = ad.image;
+      preview.style.display = 'block';
+      
+      modal.style.display = 'flex';
+    }
+
+    function closeAdModal() {
+      document.getElementById('adModal').style.display = 'none';
+    }
+
+    function previewAdImage() {
+      const file = document.getElementById('adImage').files[0];
+      if (!file) return;
+      
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Image must be less than 5MB');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const preview = document.getElementById('adImagePreview');
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAd() {
+      const adminEmail = document.getElementById('adminEmail').value.trim();
+      const adId = document.getElementById('adId').value;
+      const title = document.getElementById('adTitle').value.trim();
+      const link = document.getElementById('adLink').value.trim();
+      const order = parseInt(document.getElementById('adOrder').value) || 0;
+      const imageFile = document.getElementById('adImage').files[0];
+      
+      if (!title) {
+        alert('Title is required');
+        return;
+      }
+      
+      let imageData = null;
+      if (imageFile) {
+        imageData = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.readAsDataURL(imageFile);
+        });
+      } else if (!adId) {
+        alert('Image is required for new ad');
+        return;
+      }
+      
+      const payload = {
+        adminEmail,
+        title,
+        link,
+        displayOrder: order
+      };
+      
+      if (imageData) {
+        payload.image = imageData;
+      }
+      
+      try {
+        const url = adId ? `/api/admin/ads/${adId}` : '/api/admin/ads';
+        const method = adId ? 'PUT' : 'POST';
+        
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          alert(data.error || 'Failed to save ad');
+          return;
+        }
+        
+        closeAdModal();
+        loadAds();
+      } catch (e) {
+        alert('Network error');
+      }
+    }
+  </script>
+
+  <div class="img-modal" id="imgModal" onclick="if(event.target===this) closeModal()">
+    <div class="img-modal-content">
+      <button class="img-close" onclick="closeModal()">×</button>
+      <img id="modalImg" src="">
+      <button class="img-nav prev" onclick="prevImg()">‹</button>
+      <button class="img-nav next" onclick="nextImg()">›</button>
+      <div class="img-thumbs" id="modalThumbs"></div>
+    </div>
+  </div>
+
+  <!-- Ad Modal -->
+  <div class="img-modal" id="adModal" onclick="if(event.target===this) closeAdModal()">
+    <div style="background: white; border-radius: 20px; padding: 2rem; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto;">
+      <h2 id="adModalTitle" style="margin-bottom: 1.5rem; color: var(--dark);">Add Advertisement</h2>
+      <form id="adForm" onsubmit="event.preventDefault(); saveAd();">
+        <input type="hidden" id="adId">
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">Title *</label>
+          <input type="text" id="adTitle" required style="width: 100%; padding: 0.75rem; border: 2px solid var(--gray-200); border-radius: 12px; font-size: 1rem;">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">Link URL (optional)</label>
+          <input type="url" id="adLink" placeholder="https://example.com" style="width: 100%; padding: 0.75rem; border: 2px solid var(--gray-200); border-radius: 12px; font-size: 1rem;">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">Display Order</label>
+          <input type="number" id="adOrder" value="0" min="0" style="width: 100%; padding: 0.75rem; border: 2px solid var(--gray-200); border-radius: 12px; font-size: 1rem;">
+          <small style="color: #6B7280;">Lower numbers appear first</small>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--dark);">Image *</label>
+          <input type="file" id="adImage" accept="image/*" onchange="previewAdImage()" style="width: 100%; padding: 0.75rem; border: 2px solid var(--gray-200); border-radius: 12px; font-size: 1rem;">
+          <small style="color: #6B7280;">Max 5MB. Recommended: 1200x400px</small>
+          <img id="adImagePreview" style="display: none; width: 100%; margin-top: 1rem; border-radius: 12px; border: 2px solid var(--gray-200);">
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button type="submit" style="flex: 1; padding: 0.75rem; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+            Save
+          </button>
+          <button type="button" onclick="closeAdModal()" style="flex: 1; padding: 0.75rem; background: var(--gray-200); color: var(--dark); border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
+
+

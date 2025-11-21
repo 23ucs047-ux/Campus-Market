@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Local Storage</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+    }
+    h2 {
+      color: #333;
+    }
+    pre {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    button {
+      padding: 10px 15px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 5px;
+      background: #d9534f;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #c9302c;
+    }
+  </style>
+</head>
+<body>
+  <h2>📦 Local Storage Data</h2>
+  <pre id="output">Loading data...</pre>
+  <button onclick="clearStorage()">Clear All Data</button>
+
+  <script>
+    function showStorage() {
+      let output = "";
+      if (localStorage.length === 0) {
+        output = "⚠️ No data found in localStorage.";
+      } else {
+        for (let i = 0; i < localStorage.length; i++) {
+          let key = localStorage.key(i);
+          output += key + " = " + localStorage.getItem(key) + "\n\n";
+        }
+      }
+      document.getElementById("output").textContent = output;
+    }
+
+    function clearStorage() {
+      if (confirm("Are you sure you want to clear all localStorage data?")) {
+        localStorage.clear();
+        showStorage();
+      }
+    }
+
+    // Show storage when page loads
+    showStorage();
+  </script>
+</body>
+</html>

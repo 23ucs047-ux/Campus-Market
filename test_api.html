@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>API Test Page</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        // Get current user from session
+        const currentUser = JSON.parse(sessionStorage.getItem("user"));
+        
+        if (!currentUser) {
+            results.innerHTML = '<p style="color:red;">No user logged in! Please login first.</p>';
+        } else {
+            results.innerHTML += `<p><b>Current User:</b> ${currentUser.email}</p>`;
+            
+            // Test 1: Get all products
+            fetch('/api/products')
+                .then(r => r.json())
+                .then(data => {
+                    results.innerHTML += `<h2>All Products (Public):</h2>`;
+                    results.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                })
+                .catch(e => {
+                    results.innerHTML += `<p style="color:red;">Error fetching all products: ${e.message}</p>`;
+                });
+            
+            // Test 2: Get user's products
+            fetch(`/api/products?owner=${encodeURIComponent(currentUser.email)}`)
+                .then(r => r.json())
+                .then(data => {
+                    results.innerHTML += `<h2>My Products (owner=${currentUser.email}):</h2>`;
+                    results.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    if (data.ok && data.products && data.products.length > 0) {
+                        results.innerHTML += `<p style="color:green;"><b>✅ Found ${data.products.length} product(s)!</b></p>`;
+                    } else {
+                        results.innerHTML += `<p style="color:orange;"><b>⚠️ No products found for your account.</b></p>`;
+                        results.innerHTML += `<p>This means:</p>`;
+                        results.innerHTML += `<ul>
+                            <li>Either you haven't added any products yet</li>
+                            <li>Or the products were not saved to database</li>
+                            <li>Or there's an email mismatch</li>
+                        </ul>`;
+                    }
+                })
+                .catch(e => {
+                    results.innerHTML += `<p style="color:red;">Error fetching my products: ${e.message}</p>`;
+                });
+        }
+    </script>
+</body>
+</html>

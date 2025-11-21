@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Ad System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: white;
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 2.5rem;
+    }
+    .section {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .section h2 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      border-bottom: 3px solid #667eea;
+      padding-bottom: 0.5rem;
+    }
+    .btn {
+      padding: 1rem 2rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 0.5rem;
+    }
+    .btn:hover {
+      background: #764ba2;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    .btn-success { background: #10b981; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: #ef4444; }
+    .btn-danger:hover { background: #dc2626; }
+    
+    #adDisplay {
+      margin-top: 1rem;
+      min-height: 100px;
+    }
+    .ad-container {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .ad-container:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .ad-container img {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 300px;
+      object-fit: cover;
+    }
+    .ad-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .status {
+      padding: 1rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+      font-weight: 600;
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+    }
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2px solid #ef4444;
+    }
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #3b82f6;
+    }
+    .instructions {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .instructions h3 {
+      color: #92400e;
+      margin-bottom: 0.5rem;
+    }
+    .instructions ol {
+      margin-left: 1.5rem;
+      color: #78350f;
+    }
+    .instructions li {
+      margin: 0.5rem 0;
+    }
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Ad System Test Page</h1>
+    
+    <div class="instructions">
+      <h3>📋 Quick Test Instructions:</h3>
+      <ol>
+        <li>Click <strong>"Go to Admin Panel"</strong> below</li>
+        <li>Select <strong>"Manage Ads"</strong> from the dropdown</li>
+        <li>Click <strong>"➕ Add New Advertisement"</strong></li>
+        <li>Fill in: Title, Upload an image, optionally add a link</li>
+        <li>Click <strong>"Save"</strong></li>
+        <li>Come back to this page and click <strong>"Load Ads"</strong></li>
+        <li>Your ad should display below! 🎉</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h2>🎮 Quick Actions</h2>
+      <button class="btn" onclick="window.open('admin.html', '_blank')">
+        🔧 Go to Admin Panel
+      </button>
+      <button class="btn btn-success" onclick="loadAds()">
+        🔄 Load Ads
+      </button>
+      <button class="btn" onclick="window.open('dash.html', '_blank')">
+        🏠 View Home Page
+      </button>
+      <button class="btn" onclick="window.open('product.html', '_blank')">
+        📦 View Products Page
+      </button>
+    </div>
+
+    <div class="section">
+      <h2>📺 Ad Display Test</h2>
+      <p style="color: #6b7280; margin-bottom: 1rem;">
+        Click "Load Ads" to fetch and display all active advertisements from the database.
+      </p>
+      <div id="status"></div>
+      <div id="adDisplay"></div>
+    </div>
+
+    <div class="section">
+      <h2>🔍 System Status</h2>
+      <button class="btn" onclick="checkSystem()">Check System Status</button>
+      <div id="systemStatus"></div>
+    </div>
+
+    <div class="section">
+      <h2>📊 Test Scenarios</h2>
+      <button class="btn" onclick="testRandomDisplay()">
+        🎲 Test Random Display (50% chance)
+      </button>
+      <button class="btn btn-success" onclick="testActionDisplay()">
+        ✅ Test Action-Based Display (100%)
+      </button>
+      <button class="btn btn-danger" onclick="clearDisplay()">
+        🗑️ Clear Display
+      </button>
+      <div id="testResult"></div>
+    </div>
+  </div>
+
+  <script>
+    let allAds = [];
+
+    async function loadAds() {
+      const statusDiv = document.getElementById('status');
+      const displayDiv = document.getElementById('adDisplay');
+      
+      statusDiv.innerHTML = '<div class="status info">⏳ Loading ads...</div>';
+      displayDiv.innerHTML = '';
+
+      try {
+        const res = await fetch('/api/ads');
+        const data = await res.json();
+        
+        if (!res.ok || !data.ok) {
+          statusDiv.innerHTML = '<div class="status error">❌ Failed to load ads: ' + (data.error || 'Unknown error') + '</div>';
+          return;
+        }
+
+        allAds = data.ads || [];
+        
+        if (allAds.length === 0) {
+          statusDiv.innerHTML = '<div class="status info">ℹ️ No active ads found. Please add some ads in the admin panel first.</div>';
+          return;
+        }
+
+        statusDiv.innerHTML = '<div class="status success">✅ Successfully loaded ' + allAds.length + ' ad(s)!</div>';
+        renderAllAds(allAds);
+      } catch (e) {
+        statusDiv.innerHTML = '<div class="status error">❌ Network error: ' + e.message + '<br>Make sure the server is running!</div>';
+      }
+    }
+
+    function renderAllAds(ads) {
+      const displayDiv = document.getElementById('adDisplay');
+      displayDiv.innerHTML = '';
+      
+      ads.forEach((ad, index) => {
+        const adDiv = document.createElement('div');
+        adDiv.className = 'ad-container';
+        
+        const img = document.createElement('img');
+        img.src = ad.image;
+        img.alt = ad.title;
+        
+        const badge = document.createElement('div');
+        badge.className = 'ad-badge';
+        badge.textContent = 'Sponsored';
+        
+        const title = document.createElement('div');
+        title.style.cssText = 'padding: 1rem; background: #f9fafb; font-weight: 600; color: #1f2937;';
+        title.textContent = (index + 1) + '. ' + ad.title;
+        if (ad.link) {
+          title.innerHTML += ' <span style="color: #667eea; font-size: 0.875rem;">🔗 ' + ad.link + '</span>';
+        }
+        
+        adDiv.appendChild(img);
+        adDiv.appendChild(badge);
+        adDiv.appendChild(title);
+        
+        if (ad.link) {
+          adDiv.onclick = () => {
+            if (confirm('Open ad link: ' + ad.link + '?')) {
+              window.open(ad.link, '_blank');
+            }
+          };
+        }
+        
+        displayDiv.appendChild(adDiv);
+      });
+    }
+
+    function testRandomDisplay() {
+      const testDiv = document.getElementById('testResult');
+      
+      if (allAds.length === 0) {
+        testDiv.innerHTML = '<div class="status error" style="margin-top: 1rem;">❌ Please load ads first!</div>';
+        return;
+      }
+
+      // Simulate random display (50% chance)
+      if (Math.random() < 0.5) {
+        const randomAd = allAds[Math.floor(Math.random() * allAds.length)];
+        testDiv.innerHTML = '<div class="status success" style="margin-top: 1rem;">✅ Random display triggered! Showing: "' + randomAd.title + '"</div>';
+        renderSingleAd(randomAd);
+      } else {
+        testDiv.innerHTML = '<div class="status info" style="margin-top: 1rem;">🎲 Random display not triggered this time (50% chance). Try again!</div>';
+      }
+    }
+
+    function testActionDisplay() {
+      const testDiv = document.getElementById('testResult');
+      
+      if (allAds.length === 0) {
+        testDiv.innerHTML = '<div class="status error" style="margin-top: 1rem;">❌ Please load ads first!</div>';
+        return;
+      }
+
+      // Always show ad (simulating action-based display)
+      const randomAd = allAds[Math.floor(Math.random() * allAds.length)];
+      testDiv.innerHTML = '<div class="status success" style="margin-top: 1rem;">✅ Action-based display! (Always shows after user actions)</div>';
+      renderSingleAd(randomAd);
+    }
+
+    function renderSingleAd(ad) {
+      const displayDiv = document.getElementById('adDisplay');
+      displayDiv.innerHTML = '';
+      
+      const adDiv = document.createElement('div');
+      adDiv.className = 'ad-container';
+      adDiv.style.animation = 'fadeIn 0.5s ease-in';
+      
+      const img = document.createElement('img');
+      img.src = ad.image;
+      img.alt = ad.title;
+      
+      const badge = document.createElement('div');
+      badge.className = 'ad-badge';
+      badge.textContent = 'Sponsored';
+      
+      adDiv.appendChild(img);
+      adDiv.appendChild(badge);
+      
+      if (ad.link) {
+        adDiv.onclick = () => window.open(ad.link, '_blank');
+      }
+      
+      displayDiv.appendChild(adDiv);
+    }
+
+    function clearDisplay() {
+      document.getElementById('adDisplay').innerHTML = '';
+      document.getElementById('testResult').innerHTML = '<div class="status info" style="margin-top: 1rem;">🗑️ Display cleared</div>';
+    }
+
+    async function checkSystem() {
+      const statusDiv = document.getElementById('systemStatus');
+      statusDiv.innerHTML = '<div class="status info" style="margin-top: 1rem;">⏳ Checking system...</div>';
+
+      try {
+        // Check if server is running
+        const res = await fetch('/api/ads');
+        const data = await res.json();
+        
+        let status = '<div class="status success" style="margin-top: 1rem;">';
+        status += '✅ <strong>Server Status:</strong> Running<br>';
+        status += '✅ <strong>API Endpoint:</strong> Working<br>';
+        status += '✅ <strong>Active Ads:</strong> ' + (data.ads ? data.ads.length : 0) + '<br>';
+        status += '✅ <strong>Database:</strong> Connected<br>';
+        status += '</div>';
+        
+        statusDiv.innerHTML = status;
+      } catch (e) {
+        statusDiv.innerHTML = '<div class="status error" style="margin-top: 1rem;">❌ <strong>Server Error:</strong> ' + e.message + '<br>Please start the Flask server: <code>python app.py</code></div>';
+      }
+    }
+
+    // Auto-check system on load
+    window.onload = () => {
+      checkSystem();
+    };
+  </script>
+
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</body>
+</html>
